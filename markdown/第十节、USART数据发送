@@ -1,2 +1,37 @@
 # 第十节、USART数据发送
 
+和上一节的内容相似，我们在这一节进行的实验是通过串口电脑发送信息之后，开发板上的小灯点亮。在设置时请选择好自己的小灯引脚。
+
+与之前同理，先设置debug模式，再选择usart2的设置成异步，打开gpio引脚的设置，生成代码。
+
+在这一节，我们要使用的新的编程接口`HAL_StatusTypeDef HAL_UART_Receive(UART_HandleTypeDef *huart, uint8_t *pData, uint16_t Size, uint32_t Timeout)`
+
+它同样返回一个接受结果，判断是否接收数据成功。
+
+其余的参数一次代表，串口序号地址，接收数据的指针，接收的字节数，等待时间。
+
+```c++
+    HAL_UART_Receive(&huart2, rx_buffer,1, HAL_MAX_DELAY);
+    if(rx_buffer[0] == 0)
+    {
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+    }
+    else if(rx_buffer[0] == 1)
+    {
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+    }
+```
+
+在循环代码当中添加对应的代码，并在前面添加数据的定义：
+
+```c++
+  uint8_t rx_buffer[1];
+```
+
+在电脑端的串口助手当中输入对应的字符便可以完成小灯的控制。
+
+如果你的代码没有问题，但是在输入后没有反应，这可能是由于串口助手发送的格式问题。
+
+<img src="第十节、USART数据发送.assets/image-20261221160937591.png" alt="image-20261221160937591" style="zoom:80%;" />
+
+HEX表示你发送的是二进制数字，而ASCLL表示你发送的是字符数字，由于我们接受的是数字，所以在发送的时候选择HEX。
