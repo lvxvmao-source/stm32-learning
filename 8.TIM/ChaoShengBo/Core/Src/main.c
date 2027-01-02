@@ -97,6 +97,58 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
+    __HAL_TIM_SET_COUNTER(&htim1, 0);
+    __HAL_TIM_CLEAR_FLAG(&htim1, TIM_FLAG_CC3);
+    __HAL_TIM_CLEAR_FLAG(&htim1, TIM_FLAG_CC4);
+
+    HAL_TIM_IC_Start(&htim1, TIM_CHANNEL_3);
+    HAL_TIM_IC_Start(&htim1, TIM_CHANNEL_4);
+
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_11, GPIO_PIN_SET);
+    for(uint32_t i = 0; i <10; i++);
+    HAL_GPIO_WritePin(GPIOA, GPIO_PIN_11, GPIO_PIN_RESET);
+
+    uint32_t time = HAL_GetTick() + 50;
+    uint8_t success = 0;
+    while(HAL_GetTick() < time)
+    {
+      uint32_t cc3flag = __HAL_TIM_GET_FLAG(&htim1, TIM_FLAG_CC3);
+      uint32_t cc4flag = __HAL_TIM_GET_FLAG(&htim1, TIM_FLAG_CC4);
+      if(cc3flag && cc4flag)
+      {
+        success = 1;
+        break;
+      }
+    }
+
+    HAL_TIM_IC_Stop(&htim1, TIM_CHANNEL_3);
+    HAL_TIM_IC_Stop(&htim1, TIM_CHANNEL_4);
+
+    if(success == 1)
+    {
+      uint16_t cc3 = __HAL_TIM_GET_COMPARE(&htim1, TIM_CHANNEL_3);
+      uint16_t cc4 = __HAL_TIM_GET_COMPARE(&htim1, TIM_CHANNEL_4);
+
+      if(cc4 > cc3)
+      {
+        float diff = (cc4 - cc3) * 1e-6f;
+        float distance = (float)diff * 340 / 2;
+        if(distance < 0.2)
+        {
+          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_SET);
+        }
+        else
+        {
+          HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+        }
+
+      }
+    }
+    else
+    {
+      HAL_GPIO_WritePin(GPIOA, GPIO_PIN_6, GPIO_PIN_RESET);
+    }
+    HAL_Delay(100);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
